@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goal Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0e7c7b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1a22" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Goals">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f7;--surface:#fff;--ink:#14232e;--muted:#5d7080;--line:#d5dee4;--accent:#0e7c7b;--accent-ink:#fff;--done:#e8a82e;--track:#e1e9ee;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a22;--surface:#162630;--ink:#e8f0f4;--muted:#92a6b4;--line:#27404f;--accent:#3cc1bf;--accent-ink:#06201f;--done:#f0b94a;--track:#22384600;--track:#223846;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a22;--surface:#162630;--ink:#e8f0f4;--muted:#92a6b4;--line:#27404f;--accent:#3cc1bf;--accent-ink:#06201f;--done:#f0b94a;--track:#223846;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+.app{max-width:960px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:20px;grid-template-columns:280px 1fr}
+@media(max-width:720px){.app{grid-template-columns:1fr}}
+h1{font-size:1.4rem;margin:0 0 12px;font-weight:800}
+.goal-list{display:flex;flex-direction:column;gap:8px}
+.goal-btn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:block;width:100%}
+.goal-btn[aria-current="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.goal-btn:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.goal-btn .row{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.goal-btn small{color:var(--muted);font-weight:400}
+.bar{height:6px;border-radius:3px;background:var(--track);margin-top:8px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .35s ease}
+.bar.full>i{background:var(--done)}
+form{display:flex;gap:8px;margin-top:12px}
+input[type=text]{font-family:inherit;font-size:16px;flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.ghost{background:none;color:var(--muted);border:1px solid var(--line);font-weight:400}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.head h2{margin:0;font-size:1.5rem;font-weight:800;overflow-wrap:anywhere}
+.pct{font-size:4.2rem;font-weight:800;line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums}
+.pct.full{color:var(--done)}
+.pct span{font-size:1.6rem}
+.panel .bar{height:10px;border-radius:5px;margin:16px 0 8px}
+.count{color:var(--muted);margin:0 0 14px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;border-top:1px solid var(--line)}
+.step{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;gap:12px;padding:12px 4px;cursor:pointer;min-width:0}
+.step:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
+.box{flex:none;width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.box svg{width:14px;height:14px;stroke:var(--accent-ink);stroke-width:3;fill:none;opacity:0}
+.checked .box{background:var(--accent);border-color:var(--accent)}
+.checked .box svg{opacity:1}
+.checked .txt{text-decoration:line-through;color:var(--muted)}
+.txt{overflow-wrap:anywhere}
+.x{all:unset;cursor:pointer;color:var(--muted);padding:8px 10px;border-radius:6px}
+.x:hover{color:var(--ink)}.x:focus-visible{outline:2px solid var(--accent)}
+.foot{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.empty{color:var(--muted);padding:24px 0}
+.sq{flex-basis:100%;padding:0 4px 10px 34px}
+.qpct{color:var(--muted);font-weight:400}
+.qrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qb{font:inherit;font-size:1.1rem;line-height:1;flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.qb:hover{border-color:var(--accent)}.qb:active{background:var(--accent);color:var(--accent-ink)}
+.qn{width:3.8rem;font-family:inherit;font-size:1rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);padding:4px}
+.qn:hover{border-color:var(--line)}
+.qf{display:flex;align-items:center;gap:6px;color:var(--muted);margin-left:8px}
+.qs{font-family:inherit;font-size:16px;padding:4px 7px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0}
+.qs.qt{width:4.8rem}.qs.qu{width:7rem}
+.addq{font:inherit;font-size:.85rem;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:6px;text-decoration:underline}
+.addq:hover{color:var(--ink)}.addq:focus-visible{outline:2px solid var(--accent)}
+.sq .bar{height:5px;border-radius:3px;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>My goals</h1>
+    <div class="goal-list" id="goals"></div>
+    <form id="goalForm">
+      <input type="text" id="goalInput" placeholder="New goal" aria-label="New goal name" maxlength="80">
+      <button class="btn" type="submit">Add goal</button>
+    </form>
+    <button class="btn ghost" id="install" hidden style="margin-top:12px">Install app</button>
+  </aside>
+  <main class="panel" id="main"></main>
+</div>
+<script>
+const KEY='goal-tracker-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const seed=()=>[
+ {id:uid(),name:'Run a 5K',steps:[['Buy running shoes',1],['Run 1 mile without stopping',1],['Run 3 times a week for a month',0,[4,12,'runs']],['Sign up for a local race',0],['Run the 5K',0]]},
+ {id:uid(),name:'Learn Spanish basics',steps:[['Pick a course or app',1],['Learn 100 common words',0,[20,100,'words']],['Practice 15 minutes daily',0,[5,30,'days']],['Hold a 5-minute conversation',0]]},
+ {id:uid(),name:'Save $2,000',steps:[['Set up a separate savings account',0],['Cut one recurring expense',0],['Automate a weekly transfer',0,[2,8,'transfers']]]}
+].map(g=>({id:g.id,name:g.name,steps:g.steps.map(s=>({id:uid(),text:s[0],done:!!s[1],...(s[2]?{q:{n:s[2][0],target:s[2][1],unit:s[2][2]}}:{})}))}));
+let goals,sel;
+try{const r=localStorage.getItem(KEY);goals=r?JSON.parse(r):null}catch(e){goals=null}
+if(!Array.isArray(goals))goals=seed();
+goals.forEach(g=>{if(g.qty){if(g.qty.n||g.qty.target)g.steps.push({id:uid(),text:'Track '+(g.qty.unit||'progress'),done:false,q:{n:+g.qty.n||0,target:+g.qty.target||0,unit:g.qty.unit||''}});delete g.qty}});
+sel=goals[0]?goals[0].id:null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(goals))}catch(e){}};
+const pct=g=>g.steps.length?Math.round(g.steps.filter(s=>s.done).length/g.steps.length*100):0;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+
+function syncDone(st){if(st.q&&st.q.target>0)st.done=st.q.n>=st.q.target}
+function stepQty(s){const q=s.q;
+  if(!q)return `<div class="sq"><button class="addq" data-aq="${s.id}">Add counter</button></div>`;
+  const t=q.target,qp=t>0?Math.min(100,Math.round(q.n/t*100)):0;
+  return `<div class="sq" data-sid="${s.id}"><div class="qrow"><button class="qb" data-q="-1" aria-label="Subtract one">−</button><input class="qn" data-f="n" type="number" inputmode="numeric" min="0" value="${q.n}" aria-label="Current count"><button class="qb" data-q="1" aria-label="Add one">+</button><label class="qf">of <input class="qs qt" data-f="t" type="number" inputmode="numeric" min="0" value="${t||''}" placeholder="target" aria-label="Target"></label><input class="qs qu" data-f="u" type="text" value="${esc(q.unit)}" placeholder="unit" maxlength="20" aria-label="Unit">${t>0?`<span class="qpct">${qp}%</span>`:''}<button class="addq" data-rq="${s.id}">Remove counter</button></div>${t>0?`<div class="bar ${qp>=100?'full':''}"><i style="width:${qp}%"></i></div>`:''}</div>`}
+function render(){
+  $('goals').innerHTML=goals.map(g=>{const p=pct(g),d=g.steps.filter(s=>s.done).length;
+    return `<button class="goal-btn" data-g="${g.id}" aria-current="${g.id===sel}"><div class="row"><span>${esc(g.name)}</span><span>${p}%</span></div><small>${d} of ${g.steps.length} steps</small><div class="bar ${p===100?'full':''}"><i style="width:${p}%"></i></div></button>`}).join('');
+  const g=goals.find(x=>x.id===sel),m=$('main');
+  if(!g){m.innerHTML='<p class="empty">No goals yet. Add one on the left to get started.</p>';return}
+  const p=pct(g),d=g.steps.filter(s=>s.done).length;
+  m.innerHTML=`<div class="head"><h2>${esc(g.name)}</h2><div class="pct ${p===100?'full':''}">${p}<span>%</span></div></div>
+  <div class="bar ${p===100?'full':''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
+  <p class="count">${p===100&&g.steps.length?'Goal complete. Nice work.':d+' of '+g.steps.length+' steps done'}</p>
+  ${g.steps.length?`<ul>${g.steps.map(s=>`<li class="${s.done?'checked':''}"><button class="step" data-s="${s.id}" role="checkbox" aria-checked="${s.done}"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span><span class="txt">${esc(s.text)}</span></button><button class="x" data-x="${s.id}" aria-label="Delete step">✕</button>${stepQty(s)}</li>`).join('')}</ul>`:'<p class="empty">No steps yet. Add the first action below.</p>'}
+  <form id="stepForm"><input type="text" id="stepInput" placeholder="Add an action step" aria-label="New action step" maxlength="120"><button class="btn" type="submit">Add step</button></form>
+  <div class="foot"><button class="btn ghost" id="reset">Uncheck all</button><button class="btn ghost" id="del">Delete goal</button></div>`;
+}
+$('goals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){sel=b.dataset.g;render()}});
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();const v=$('goalInput').value.trim();if(!v)return;
+  const g={id:uid(),name:v,steps:[]};goals.push(g);sel=g.id;$('goalInput').value='';save();render();
+  const si=$('stepInput');if(si)si.focus()});
+$('main').addEventListener('click',e=>{
+  const g=goals.find(x=>x.id===sel);if(!g)return;
+  const qb=e.target.closest('[data-q]');
+  if(qb){const sid=qb.closest('.sq').dataset.sid,st=g.steps.find(t=>t.id===sid);st.q.n=Math.max(0,(+st.q.n||0)+(+qb.dataset.q));syncDone(st);save();render();const f=document.querySelector(`.sq[data-sid="${sid}"] [data-q="${qb.dataset.q}"]`);if(f)f.focus();return}
+  const aq=e.target.closest('[data-aq]'),rq=e.target.closest('[data-rq]');
+  if(aq){const st=g.steps.find(t=>t.id===aq.dataset.aq);st.q={n:0,target:0,unit:''};save();render();const f=document.querySelector(`.sq[data-sid="${st.id}"] .qt`);if(f)f.focus();return}
+  if(rq){const st=g.steps.find(t=>t.id===rq.dataset.rq);delete st.q;save();render();return}
+  const s=e.target.closest('[data-s]'),x=e.target.closest('[data-x]');
+  if(s){const st=g.steps.find(t=>t.id===s.dataset.s);st.done=!st.done;save();render();const n=document.querySelector(`[data-s="${st.id}"]`);if(n)n.focus()}
+  else if(x){g.steps=g.steps.filter(t=>t.id!==x.dataset.x);save();render()}
+  else if(e.target.id==='reset'){g.steps.forEach(t=>t.done=false);save();render()}
+  else if(e.target.id==='del'){if(confirm('Delete "'+g.name+'" and its steps?')){goals=goals.filter(t=>t.id!==g.id);sel=goals[0]?goals[0].id:null;save();render()}}
+});
+$('main').addEventListener('change',e=>{const g=goals.find(x=>x.id===sel);if(!g)return;const f=e.target.dataset.f,box=e.target.closest('.sq'),st=box&&g.steps.find(t=>t.id===box.dataset.sid);if(!f||!st)return;
+  if(f==='n'){st.q.n=Math.max(0,+e.target.value||0);syncDone(st)}
+  else if(f==='t'){st.q.target=Math.max(0,+e.target.value||0);syncDone(st)}
+  else if(f==='u')st.q.unit=e.target.value.trim();
+  else return;
+  save();render()});
+$('main').addEventListener('submit',e=>{e.preventDefault();
+  const g=goals.find(x=>x.id===sel),v=$('stepInput').value.trim();if(!g||!v)return;
+  g.steps.push({id:uid(),text:v,done:false});save();render();$('stepInput').focus()});
+render();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('install').hidden=false});
+document.getElementById('install').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;
+  deferredPrompt=null;document.getElementById('install').hidden=true});
+window.addEventListener('appinstalled',()=>{document.getElementById('install').hidden=true});
+</script>
+</body>
+</html>
